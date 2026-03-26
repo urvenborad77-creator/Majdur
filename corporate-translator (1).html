@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Corporate Translator — Majdoor Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #141414;
+    --card: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #ff4d00;
+    --accent2: #00e5a0;
+    --text: #f0f0f0;
+    --muted: #666;
+    --rage: #ff4d00;
+    --professional: #00e5a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    margin-bottom: 20px;
+    animation: pulse-border 2s infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: var(--accent); }
+    50% { border-color: #ff7a40; }
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 96px);
+    letter-spacing: 2px;
+    line-height: 0.9;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  h1 span.angry {
+    color: var(--accent);
+    display: block;
+  }
+
+  h1 span.pro {
+    color: var(--accent2);
+    display: block;
+  }
+
+  .subtitle {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+
+  /* Main card */
+  .translator-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label.rage {
+    background: rgba(255, 77, 0, 0.08);
+    color: var(--rage);
+    border-bottom: 1px solid rgba(255, 77, 0, 0.2);
+  }
+
+  .section-label.professional {
+    background: rgba(0, 229, 160, 0.06);
+    color: var(--professional);
+    border-top: 1px solid rgba(0, 229, 160, 0.15);
+    border-bottom: 1px solid rgba(0, 229, 160, 0.15);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .dot.rage { background: var(--rage); animation: blink 1s infinite; }
+  .dot.pro { background: var(--professional); }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.7;
+    padding: 24px 24px 16px;
+    resize: none;
+    min-height: 130px;
+  }
+
+  textarea::placeholder {
+    color: #3a3a3a;
+    font-style: italic;
+  }
+
+  /* Action row */
+  .action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .char-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .translate-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .translate-btn:hover { background: #ff6a2a; transform: translateY(-1px); }
+  .translate-btn:active { transform: translateY(0); }
+  .translate-btn:disabled { background: #333; color: #555; cursor: not-allowed; transform: none; }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .arrow-flow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .arrow-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 100%);
+    opacity: 0.4;
+  }
+
+  /* Output area */
+  .output-area {
+    min-height: 130px;
+    padding: 24px;
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--text);
+    position: relative;
+  }
+
+  .output-placeholder {
+    color: #2e2e2e;
+    font-style: italic;
+  }
+
+  .output-text {
+    animation: fadeIn 0.4s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Loading */
+  .loading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+
+  .loading-dots span {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent2);
+    margin: 0 2px;
+    animation: bounce 1.2s infinite;
+  }
+
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* Output actions */
+  .output-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .copy-btn {
+    background: transparent;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: rgba(0, 229, 160, 0.08); }
+
+  .tone-selector {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .tone-selector select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 6px 10px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Examples */
+  .examples {
+    margin-top: 40px;
+  }
+
+  .examples-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .examples-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .example-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: 1px;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(255, 77, 0, 0.05);
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    margin-top: 56px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: #333;
+    letter-spacing: 2px;
+  }
+
+  /* Error */
+  .error-msg {
+    color: #ff6b6b;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">⚡ Corporate Majdoor Tools</div>
+    <h1>
+      <span class="angry">Sach Bol</span>
+      <span class="pro">Pro Bol</span>
+    </h1>
+    <p class="subtitle">// type your frustration → get boardroom-ready language</p>
+  </header>
+
+  <div class="translator-card">
+
+    <!-- Input -->
+    <div class="section-label rage">
+      <span class="dot rage"></span>
+      Raw Frustration (any language)
+    </div>
+    <textarea id="inputText" placeholder="e.g. agar itna hi aata hai to khud kar le na bhai..." rows="5" oninput="updateCount()"></textarea>
+    <div class="action-row">
+      <span class="char-count" id="charCount">0 chars</span>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="tone-selector">
+          <span>Tone:</span>
+          <select id="toneSelect">
+            <option value="professional">Professional</option>
+            <option value="assertive">Assertive</option>
+            <option value="diplomatic">Diplomatic</option>
+            <option value="formal">Formal Email</option>
+          </select>
+        </div>
+        <button class="translate-btn" id="translateBtn" onclick="runTranslate()">
+          Translate ↗
+        </button>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="divider">
+      <div class="arrow-flow">
+        <span>RAGE IN</span>
+        <div class="arrow-line"></div>
+        <span>PROFESSIONALISM OUT</span>
+      </div>
+    </div>
+
+    <!-- Output -->
+    <div class="section-label professional">
+      <span class="dot pro"></span>
+      Professional Translation
+    </div>
+    <div class="output-area" id="outputArea">
+      <span class="output-placeholder">Your polished professional message will appear here...</span>
+    </div>
+    <div class="output-actions" id="outputActions" style="display:none;">
+      <button class="copy-btn" onclick="copyText()">⎘ Copy</button>
+      <span id="copyConfirm" style="font-family:monospace;font-size:11px;color:var(--accent2);opacity:0;transition:opacity 0.3s;">Copied!</span>
+    </div>
+
+  </div>
+
+  <!-- Example chips -->
+  <div class="examples">
+    <div class="examples-label">Try these</div>
+    <div class="example-chips" id="exampleChips"></div>
+  </div>
+
+  <footer>BUILT FOR THE WORKING CLASS HERO &nbsp;·&nbsp; NO BOSSES WERE HARMED</footer>
+
+</div>
+
+<script>
+  const examples = [
+    "yaar ye kaam bakwaas hai, koi sense nahi banta",
+    "meeting mein kuch hua hi nahi, time waste tha",
+    "bhai mujhe promotion kyu nahi mila",
+    "deadline kal hai aur abhi bola? seriously?",
+    "boss ko kuch nahi pata aur hum karte hain sab",
+    "salary raise ki baat koi nahi karta but kaam badha diya"
+  ];
+
+  const chips = document.getElementById('exampleChips');
+  examples.forEach(ex => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = ex;
+    chip.onclick = () => {
+      document.getElementById('inputText').value = ex;
+      updateCount();
+    };
+    chips.appendChild(chip);
+  });
+
+  function updateCount() {
+    const len = document.getElementById('inputText').value.length;
+    document.getElementById('charCount').textContent = len + ' chars';
+  }
+
+  function setOutput(html, showActions = false) {
+    document.getElementById('outputArea').innerHTML = html;
+    document.getElementById('outputActions').style.display = showActions ? 'flex' : 'none';
+  }
+
+  async function runTranslate() {
+    const input = document.getElementById('inputText').value.trim();
+    if (!input) return;
+
+    const tone = document.getElementById('toneSelect').value;
+    const btn = document.getElementById('translateBtn');
+    btn.disabled = true;
+    btn.textContent = 'Translating...';
+
+    setOutput(`<div class="loading"><div class="loading-dots"><span></span><span></span><span></span></div> Converting your rage to professionalism...</div>`);
+
+    const toneInstructions = {
+      professional: "professional and polite",
+      assertive: "assertive yet respectful, showing confidence",
+      diplomatic: "diplomatic and tactful, minimizing conflict",
+      formal: "formal email style with proper salutation context"
+    };
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: `You are a Corporate Communication Translator. Your job is to take frustrated, raw, informal thoughts (which may be in Hindi, Hinglish, English slang, or any mix) and convert them into polished, ${toneInstructions[tone]} workplace communication.
+
+Rules:
+- Keep the CORE MESSAGE and intent intact — don't change what the person wants to say
+- Remove any profanity, aggressive language, or rude phrasing
+- Make it sound like a composed, articulate professional said it
+- Output ONLY the translated professional message — no explanations, no preamble, no "Here is your translation:" etc.
+- Keep it concise and natural, not overly formal robot-speak
+- If it's feedback for a boss/manager, frame it constructively`,
+          messages: [{ role: "user", content: input }]
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.content && data.content[0] && data.content[0].text) {
+        const translated = data.content[0].text.trim();
+        setOutput(`<div class="output-text">${translated}</div>`, true);
+      } else {
+        setOutput(`<span class="error-msg">⚠ Something went wrong. Try again.</span>`);
+      }
+    } catch (err) {
+      setOutput(`<span class="error-msg">⚠ Connection error. Please try again.</span>`);
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Translate ↗';
+  }
+
+  function copyText() {
+    const text = document.getElementById('outputArea').textContent.trim();
+    navigator.clipboard.writeText(text).then(() => {
+      const confirm = document.getElementById('copyConfirm');
+      confirm.style.opacity = '1';
+      setTimeout(() => confirm.style.opacity = '0', 2000);
+    });
+  }
+
+  // Enter key support (Ctrl+Enter or Cmd+Enter)
+  document.getElementById('inputText').addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') runTranslate();
+  });
+</script>
+</body>
+</html>
